@@ -14,7 +14,7 @@
 - Desktop パリティ (2026-10-09, v3.7.0): グループチャットの送信者名表示（getConvoMembers マージ）1/1 ✅
 - Google Play 自動アップロード (2026-10-09): GPP + GitHub Actions 構築済み / 疎通確認完了（2026-11-16、v3.7.1 で内部テストトラックへのアップロードに成功）
 - v3.7.1 メンテナンスリリース (2026-11-16): 製品版として公開済み ✅
-- Desktop パリティ (2026-12-20): Desktop v3.6.3 / v3.6.4 追加分 9/9 ✅（実機確認済み、v3.8.0 としてリリース作業中、kazahana#36）
+- Desktop パリティ (2026-12-20): Desktop v3.6.3 / v3.6.4 追加分 9/9 ✅（v3.8.0 として審査提出済み・公開待ち、kazahana#36）
 - リリース運用の整備 (2026-12-20): 検査ステップ / production.txt / 昇格ワークフロー 6/7 ✅（残: サービスアカウントへの製品版リリース権限の付与）
 - Google Play 新品質要件 (2027-02/04 施行): メモリ・ビットマップ・DEX 実測クリア ✅ / Zero-Tap Sign-In は当面対応せず様子見（2026-09-05 判断）
 
@@ -364,7 +364,7 @@ Play Console 側のアプリ単位の権限が未反映と判断。権限変更�
 - [x] バージョンを 3.8.0（versionCode 23）に更新
 - [x] リリースノート作成（`RELEASE_NOTES_v3.8.0.md` / `_store.md`、`play/release-notes/*/internal.txt`）
 - [x] タグ `v3.8.0` を push し、リリースビルドを作成 — 2026-12-20、GitHub Actions（run 50587765100）で署名済み AAB のビルドと内部テストトラックへのアップロードに成功
-- [ ] Google Play で製品版へ昇格
+- [x] Google Play で製品版へ昇格 — 2026-12-20 審査提出（Play Console から手動。`promote.yml` は権限不足で 403 のため未使用）
 - [ ] PLATFORM_MATRIX の Android 列を `⬜` → `✅` に更新（kazahana リポジトリの `docs/matrix-update-YYYYMMDD` ブランチで PR）
 - [ ] Issue kazahana#36 をクローズ
 
