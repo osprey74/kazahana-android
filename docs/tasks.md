@@ -362,7 +362,7 @@ Play Console 側のアプリ単位の権限が未反映と判断。権限変更�
 
 - [x] バージョンを 3.8.0（versionCode 23）に更新
 - [x] リリースノート作成（`RELEASE_NOTES_v3.8.0.md` / `_store.md`、`play/release-notes/*/internal.txt`）
-- [ ] タグ `v3.8.0` を push し、リリースビルドを作成（GitHub Actions → 内部テストトラック）
+- [x] タグ `v3.8.0` を push し、リリースビルドを作成 — 2026-12-20、GitHub Actions（run 50587765100）で署名済み AAB のビルドと内部テストトラックへのアップロードに成功
 - [ ] Google Play で製品版へ昇格
 - [ ] PLATFORM_MATRIX の Android 列を `⬜` → `✅` に更新（kazahana リポジトリの `docs/matrix-update-YYYYMMDD` ブランチで PR）
 - [ ] Issue kazahana#36 をクローズ
