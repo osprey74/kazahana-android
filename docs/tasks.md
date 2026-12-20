@@ -14,6 +14,7 @@
 - Desktop パリティ (2026-10-09, v3.7.0): グループチャットの送信者名表示（getConvoMembers マージ）1/1 ✅
 - Google Play 自動アップロード (2026-10-09): GPP + GitHub Actions 構築済み / 疎通確認完了（2026-11-16、v3.7.1 で内部テストトラックへのアップロードに成功）
 - v3.7.1 メンテナンスリリース (2026-11-16): 製品版として公開済み ✅
+- Desktop パリティ (2026-12-20): Desktop v3.6.3 / v3.6.4 追加分 9/9 ✅（未リリース、kazahana#36）
 - Google Play 新品質要件 (2027-02/04 施行): メモリ・ビットマップ・DEX 実測クリア ✅ / Zero-Tap Sign-In は当面対応せず様子見（2026-09-05 判断）
 
 ## Phase 1: 基盤構築
@@ -335,3 +336,22 @@ Play Console 側のアプリ単位の権限が未反映と判断。権限変更�
 - [x] タグ `v3.7.1` を push し、リリースビルドを作成 — 2026-11-16、GitHub Actions（run 43728198390）で署名済み AAB のビルドと内部テストトラックへのアップロードに成功
 - [x] 実機でプッシュ通知の登録が成功することを確認 — 2026-11-16、デバッグビルド（moto g66j 5G / Android 16）で 3 アカウントの登録成功を Logcat で確認。内部テスト版での確認は省略
 - [x] Google Play で製品版へ昇格 — 2026-11-16 審査提出、同日公開
+
+## Desktop パリティ (Desktop v3.6.3 / v3.6.4 追加分) — 2026-12-20
+
+> 起票元: `../kazahana/docs/PLATFORM_MATRIX.md` の Android 列 `❓` 解消（PR kazahana#35）+ Issue kazahana#36
+> 対象: Desktop v3.6.3 / v3.6.4 で追加され、Android v3.7.1 に未実装だった 9 項目
+
+- [x] **クイックリアクションの絵文字変更** — `ChatScreen.kt`：公式 v1.139.0 の既定変更（social-app PR #12565）に合わせ 😢 を 😭 に変更
+- [x] **代名詞表示** — `ProfileViewDetailed.pronouns` / `ProfileViewBasic.pronouns` / `ChatMember.pronouns` を追加し、プロフィールのハンドル横・返信作成欄の返信先・1:1 DM のヘッダーに表示。互いにブロックしている場合は非表示。表示のみ（編集は公式 Web 版）。返信先に渡すため `ReplyRoute` / `ReplyTarget` と `onReply` に `authorPronouns` を追加
+- [x] **Web 版プロフィールを開く** — `ProfileScreen.kt`：自分・他人ともヘッダー右上のボタンで `https://bsky.app/profile/{handle}` を外部ブラウザで開く（`handle.invalid` は DID、`blueskyProfileUrl`）
+- [x] **会話一覧の検索** — `MessagesScreen.kt` / `MessagesViewModel.kt`：上部に検索欄を追加し、相手の表示名・ハンドル（自分は除外）とグループ名で絞り込み。検索中は続きのページを最大 10 ページまで自動で読み込む
+- [x] **動画の長さ 10 分の事前検査** — `ComposeViewModel.addVideo`：`MediaMetadataRetriever` でメタデータから長さを読み、10 分超はエラー表示。長さを読めない形式はサーバー側の判定に任せる。あわせて 300MB 超過時のエラー文を多言語リソース化（従来は英語のハードコード）
+- [x] **引用一覧の並び替え** — `PostRepository.getQuotes` に `sort` を追加し、`QuotesListScreen` に人気順 / 新着順タブを設置（既定は人気順）。ページをまたいだ重複は先頭を残して除去
+- [x] **ハッシュタグの長押しメニュー** — `RichTextContent.kt`：ハッシュタグを長押しすると「このタグで投稿」「タグをコピー」を表示。投稿本文・自己紹介・DM で共通。画面ごとの引き回しを避けるため `LocalPostWithHashtag`（CompositionLocal）で composer へ渡す
+- [x] **プロフィールリンク** — `ProfileLinks.kt`：`getProfile` の `links`（`app.bsky.actor.link`）を自己紹介の下に favicon + タイトルのピルで表示。短縮 URL・非 HTTPS・重複・ラベルで隠れるリンクは非表示、最大 10 件・タイトル 30 書記素。表示のみ（編集は公式 Web 版）
+- [x] **投稿を画像として保存・コピー** — `PostImageRenderer.kt`：投稿カード（著者・本文・画像/動画サムネイル・リンクカード・引用・日時）を Canvas で PNG に描画し、投稿メニューから保存（MediaStore）/ コピー（FileProvider + クリップボード）。モデレーションで隠れる・ぼかされるメディアは描画しない
+- [x] **文字列を全 11 ロケールに追加** — ja/en/de/es/fr/id/ko/pt/ru/zh-CN/zh-TW（16 件）。Desktop の訳語をそのまま使用
+- [x] **ユニットテスト追加** — `ProfileLinksTest` / `ConversationFilterTest`（表示規則と検索の絞り込み）
+- [ ] 実機確認（代名詞・プロフィールリンクは該当アカウントが必要）
+- [ ] リリース後に PLATFORM_MATRIX の Android 列を `⬜` → `✅` に更新（`docs/matrix-update-YYYYMMDD` ブランチで PR）

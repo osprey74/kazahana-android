@@ -24,6 +24,10 @@ data class MessagesUiState(
     val error: String? = null,
     val cursor: String? = null,
     val hasMore: Boolean = true,
+    /** Filter text for the conversation list (name, handle or group name). */
+    val searchQuery: String = "",
+    /** True while extra pages are being pulled in so the filter can see them. */
+    val isSearchLoadingMore: Boolean = false,
 )
 
 /** Emitted when a poll detects newly-arrived join requests for an owned group. */
@@ -45,6 +49,7 @@ class MessagesViewModel @Inject constructor(
     val joinRequestNotices: SharedFlow<JoinRequestNotice> = _joinRequestNotices.asSharedFlow()
 
     private var pollingJob: Job? = null
+    private var searchLoadJob: Job? = null
 
     // Per-convo baseline of unread join-request counts, to detect increases across polls.
     private var prevUnreadRequests: Map<String, Int> = emptyMap()
@@ -164,6 +169,38 @@ class MessagesViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Filters the loaded conversations. Searching pulls in up to
+     * [MAX_SEARCH_PAGES] further pages so older conversations can be found too,
+     * the same as the Desktop client.
+     */
+    fun setSearchQuery(query: String) {
+        _uiState.update { it.copy(searchQuery = query) }
+        searchLoadJob?.cancel()
+        if (query.isBlank()) {
+            _uiState.update { it.copy(isSearchLoadingMore = false) }
+            return
+        }
+        searchLoadJob = viewModelScope.launch {
+            _uiState.update { it.copy(isSearchLoadingMore = true) }
+            var pages = 0
+            while (pages < MAX_SEARCH_PAGES) {
+                val state = _uiState.value
+                if (!state.hasMore || state.cursor == null) break
+                val response = chatRepository.listConvos(cursor = state.cursor).getOrNull() ?: break
+                _uiState.update {
+                    it.copy(
+                        conversations = it.conversations + response.convos,
+                        cursor = response.cursor,
+                        hasMore = response.cursor != null,
+                    )
+                }
+                pages++
+            }
+            _uiState.update { it.copy(isSearchLoadingMore = false) }
+        }
+    }
+
     fun loadMore() {
         val state = _uiState.value
         if (state.isLoading || !state.hasMore || state.cursor == null) return
@@ -180,5 +217,9 @@ class MessagesViewModel @Inject constructor(
                     }
                 }
         }
+    }
+
+    private companion object {
+        const val MAX_SEARCH_PAGES = 10
     }
 }

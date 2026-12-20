@@ -22,6 +22,8 @@
     <string name="compose_alt_title">Альтернативный текст</string>
     <string name="compose_alt_hint">Опишите это изображение</string>
     <string name="compose_video_alt_hint">Опишите это видео</string>
+    <string name="compose_video_too_large">Размер видео не должен превышать 300МБ</string>
+    <string name="compose_video_too_long">Длительность видео не должна превышать 10 минут</string>
     <string name="compose_reply_title">Ответ</string>
     <string name="compose_quote_title">Цитата</string>
     <string name="compose_fetching_link_card">Загрузка карточки ссылки…</string>
@@ -52,6 +54,11 @@
     <string name="post_save_media">Сохранить изображения/видео</string>
     <string name="post_media_saved">Медиа сохранены</string>
     <string name="post_media_save_failed">Не удалось сохранить медиа</string>
+    <string name="post_save_as_image">Сохранить как изображение</string>
+    <string name="post_copy_as_image">Копировать как изображение</string>
+    <string name="post_image_saved">Изображение сохранено</string>
+    <string name="post_image_copied">Изображение скопировано</string>
+    <string name="post_image_failed">Не удалось создать изображение</string>
     <string name="alt_image_prefix">Изображение </string>
     <string name="thread_title">Тред</string>
     <string name="notification_title">Уведомления</string>
@@ -75,6 +82,8 @@
     <string name="profile_follow">Подписаться</string>
     <string name="profile_unfollow">Подписки</string>
     <string name="profile_follows_you">Подписан на вас</string>
+    <string name="profile_links">Ссылки</string>
+    <string name="profile_open_in_web">Открыть в веб-версии Bluesky</string>
     <string name="profile_tab_posts">Посты</string>
     <string name="profile_tab_replies">Ответы</string>
     <string name="profile_tab_media">Медиа</string>
@@ -289,6 +298,8 @@
     <string name="messages_new_conversation">Новый диалог</string>
     <string name="messages_request">Запрос на сообщение</string>
     <string name="messages_search_user">Поиск пользователей…</string>
+    <string name="messages_search_conversations">Поиск бесед…</string>
+    <string name="messages_search_no_results">Беседы не найдены</string>
 
     <!-- Post extras -->
     <string name="post_copy_link">Копировать ссылку</string>
@@ -297,7 +308,12 @@
     <string name="post_quote">Цитата</string>
     <string name="post_quote_post">Процитировать пост</string>
     <string name="post_quotes_title">Цитаты</string>
+    <string name="post_quotes_sort_top">Популярные</string>
+    <string name="post_quotes_sort_latest">Новые</string>
     <string name="post_op_thread">Тред %1$d/%2$d</string>
+    <string name="post_hashtag_post_with">Опубликовать с этим тегом</string>
+    <string name="post_hashtag_copy">Копировать тег</string>
+    <string name="post_hashtag_copied">Тег скопирован</string>
     <string name="post_view_quotes">Просмотреть цитаты</string>
 
     <!-- Profile extras -->

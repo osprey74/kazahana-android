@@ -81,7 +81,8 @@ import com.kazahana.app.data.model.ChatReplyRef
 import com.kazahana.app.ui.common.relativeTime
 import kotlinx.coroutines.launch
 
-private val QUICK_REACTIONS = listOf("❤️", "👍", "😂", "😮", "😢", "🎉")
+// Matches the official client's default set (social-app v1.139.0 swapped 😢 for 😭).
+private val QUICK_REACTIONS = listOf("❤️", "👍", "😂", "😮", "😭", "🎉")
 private const val DELETED_MESSAGE_TYPE = "chat.bsky.convo.defs#deletedMessageView"
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -170,10 +171,22 @@ fun ChatScreen(
                             }
                         }
                     } else {
-                        Text(
-                            text = otherMember?.displayName ?: otherMember?.handle ?: "",
-                            maxLines = 1,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = otherMember?.displayName ?: otherMember?.handle ?: "",
+                                maxLines = 1,
+                            )
+                            val pronouns = otherMember?.pronouns?.trim()?.takeIf { it.isNotEmpty() }
+                            if (pronouns != null) {
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = pronouns,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                    maxLines = 1,
+                                )
+                            }
+                        }
                     }
                 },
                 navigationIcon = {

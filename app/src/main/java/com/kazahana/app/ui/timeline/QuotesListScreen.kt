@@ -15,6 +15,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -61,6 +63,11 @@ fun QuotesListScreen(
         }
     }
 
+    // Back to the top when the tab changes, so the new ranking starts from its first post.
+    LaunchedEffect(uiState.sort) {
+        listState.scrollToItem(0)
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
             title = { Text(stringResource(R.string.post_quotes_title)) },
@@ -73,6 +80,16 @@ fun QuotesListScreen(
                 }
             },
         )
+
+        TabRow(selectedTabIndex = QuotesSort.entries.indexOf(uiState.sort)) {
+            QuotesSort.entries.forEach { sort ->
+                Tab(
+                    selected = uiState.sort == sort,
+                    onClick = { viewModel.selectSort(sort) },
+                    text = { Text(stringResource(sort.labelRes)) },
+                )
+            }
+        }
 
         when {
             uiState.isLoading -> {

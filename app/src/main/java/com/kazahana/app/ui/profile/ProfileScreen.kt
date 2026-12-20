@@ -1,5 +1,7 @@
 package com.kazahana.app.ui.profile
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -28,6 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Flag
@@ -103,7 +106,7 @@ fun ProfileScreen(
     onNavigateBack: (() -> Unit)? = null,
     onPostClick: (postUri: String) -> Unit = {},
     onProfileClick: (did: String) -> Unit = {},
-    onReply: (postUri: String, postCid: String, rootUri: String, rootCid: String, authorHandle: String, authorDisplayName: String, postText: String) -> Unit = { _, _, _, _, _, _, _ -> },
+    onReply: (postUri: String, postCid: String, rootUri: String, rootCid: String, authorHandle: String, authorDisplayName: String, postText: String, authorPronouns: String) -> Unit = { _, _, _, _, _, _, _, _ -> },
     onQuote: (postUri: String, postCid: String, authorHandle: String, authorDisplayName: String, postText: String) -> Unit = { _, _, _, _, _ -> },
     onViewQuotes: (postUri: String) -> Unit = {},
     onSettingsClick: (() -> Unit)? = null,
@@ -291,6 +294,7 @@ fun ProfileScreen(
                                                     pinnedFeedPost.post.author.handle,
                                                     pinnedFeedPost.post.author.displayName ?: "",
                                                     pinnedRecord?.text ?: "",
+                                                    pinnedFeedPost.post.author.pronouns ?: "",
                                                 )
                                             },
                                             onLike = { uri, cid, likeUri -> viewModel.toggleLike(uri, cid, likeUri) },
@@ -356,6 +360,7 @@ fun ProfileScreen(
                                             feedPost.post.author.handle,
                                             feedPost.post.author.displayName ?: "",
                                             record?.text ?: "",
+                                            feedPost.post.author.pronouns ?: "",
                                         )
                                     },
                                     onLike = { uri, cid, likeUri -> viewModel.toggleLike(uri, cid, likeUri) },
@@ -712,6 +717,24 @@ private fun CompactProfileHeader(
 }
 
 @Composable
+private fun OpenInWebButton(
+    profile: com.kazahana.app.data.model.ProfileViewDetailed,
+    context: android.content.Context,
+) {
+    IconButton(
+        onClick = {
+            val url = blueskyProfileUrl(profile.handle, profile.did)
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        },
+    ) {
+        Icon(
+            Icons.AutoMirrored.Outlined.OpenInNew,
+            contentDescription = stringResource(R.string.profile_open_in_web),
+        )
+    }
+}
+
+@Composable
 private fun ProfileHeader(
     profile: com.kazahana.app.data.model.ProfileViewDetailed,
     isSelf: Boolean,
@@ -725,6 +748,8 @@ private fun ProfileHeader(
     onReport: (() -> Unit)? = null,
     onAddToList: (() -> Unit)? = null,
 ) {
+    val context = LocalContext.current
+
     Column(modifier = Modifier.fillMaxWidth()) {
         // Banner
         Box(
@@ -776,6 +801,7 @@ private fun ProfileHeader(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(top = 8.dp),
                 ) {
+                    OpenInWebButton(profile = profile, context = context)
                     if (onShowQr != null) {
                         IconButton(onClick = onShowQr) {
                             Icon(
@@ -800,6 +826,7 @@ private fun ProfileHeader(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(top = 8.dp),
                 ) {
+                    OpenInWebButton(profile = profile, context = context)
                     // More menu (mute/list/block/report)
                     if (onMuteToggle != null || onBlockToggle != null || onReport != null || onAddToList != null) {
                         var showMoreMenu by remember { mutableStateOf(false) }
@@ -949,12 +976,26 @@ private fun ProfileHeader(
                 }
             }
 
-            // Handle
-            Text(
-                text = "@${profile.handle}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-            )
+            // Handle + pronouns
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "@${profile.handle}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                )
+                // Hidden when either account blocks the other, as the official client does.
+                val pronouns = profile.pronouns?.trim()?.takeIf {
+                    it.isNotEmpty() && profile.viewer?.blocking == null && profile.viewer?.blockedBy != true
+                }
+                if (pronouns != null) {
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = pronouns,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    )
+                }
+            }
 
             // Bio
             if (!profile.description.isNullOrBlank()) {
@@ -962,6 +1003,17 @@ private fun ProfileHeader(
                 Text(
                     text = profile.description,
                     style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+
+            // Profile links (app.bsky.actor.link) — display only
+            if (profile.links.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                ProfileLinksRow(
+                    links = profile.links,
+                    onLinkClick = { url ->
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                    },
                 )
             }
 

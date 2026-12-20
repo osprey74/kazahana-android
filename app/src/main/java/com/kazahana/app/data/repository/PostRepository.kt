@@ -458,10 +458,17 @@ class PostRepository(
         }
     }
 
+    /**
+     * app.bsky.feed.getQuotes.
+     *
+     * [sort] is "top" (by like count) or "latest" (newest first); omitted, the AppView
+     * uses its own default.
+     */
     suspend fun getQuotes(
         uri: String,
         cursor: String? = null,
         limit: Int = 25,
+        sort: String? = null,
     ): Result<GetQuotesResponse> {
         return try {
             val response = client.get(
@@ -470,6 +477,7 @@ class PostRepository(
                     put("uri", uri)
                     put("limit", limit.toString())
                     if (cursor != null) put("cursor", cursor)
+                    if (sort != null) put("sort", sort)
                 },
             )
             if (response.status.isSuccess()) {

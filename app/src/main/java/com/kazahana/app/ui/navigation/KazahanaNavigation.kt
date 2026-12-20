@@ -107,6 +107,7 @@ import kotlinx.serialization.Serializable
     val authorHandle: String,
     val authorDisplayName: String = "",
     val postText: String = "",
+    val authorPronouns: String = "",
 )
 @Serializable data class ThreadRoute(
     val postUri: String,
@@ -488,6 +489,13 @@ private fun MainScreen(
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
         androidx.compose.runtime.CompositionLocalProvider(
             com.kazahana.app.ui.common.LocalEvacBannerInset provides evacBannerInset,
+            // Long-pressing a hashtag anywhere offers "post with tag"; the composer
+            // opens with the tag already typed in.
+            com.kazahana.app.ui.common.LocalPostWithHashtag provides { tag: String ->
+                navController.navigate(ShareComposeRoute(sharedText = "#$tag ")) {
+                    launchSingleTop = true
+                }
+            },
         ) {
         NavHost(
             navController = navController,
@@ -507,7 +515,7 @@ private fun MainScreen(
                             launchSingleTop = true
                         }
                     },
-                    onReply = { postUri, postCid, rootUri, rootCid, authorHandle, authorDisplayName, postText ->
+                    onReply = { postUri, postCid, rootUri, rootCid, authorHandle, authorDisplayName, postText, authorPronouns ->
                         navController.navigate(
                             ReplyRoute(
                                 postUri = postUri,
@@ -517,6 +525,7 @@ private fun MainScreen(
                                 authorHandle = authorHandle,
                                 authorDisplayName = authorDisplayName,
                                 postText = postText,
+                                authorPronouns = authorPronouns,
                             )
                         ) { launchSingleTop = true }
                     },
@@ -553,9 +562,9 @@ private fun MainScreen(
                             launchSingleTop = true
                         }
                     },
-                    onReply = { postUri, postCid, rootUri, rootCid, authorHandle, authorDisplayName, postText ->
+                    onReply = { postUri, postCid, rootUri, rootCid, authorHandle, authorDisplayName, postText, authorPronouns ->
                         navController.navigate(
-                            ReplyRoute(postUri = postUri, postCid = postCid, rootUri = rootUri, rootCid = rootCid, authorHandle = authorHandle, authorDisplayName = authorDisplayName, postText = postText)
+                            ReplyRoute(postUri = postUri, postCid = postCid, rootUri = rootUri, rootCid = rootCid, authorHandle = authorHandle, authorDisplayName = authorDisplayName, postText = postText, authorPronouns = authorPronouns)
                         ) { launchSingleTop = true }
                     },
                     onQuote = { postUri, postCid, authorHandle, authorDisplayName, postText ->
@@ -626,9 +635,9 @@ private fun MainScreen(
                             launchSingleTop = true
                         }
                     },
-                    onReply = { postUri, postCid, rootUri, rootCid, authorHandle, authorDisplayName, postText ->
+                    onReply = { postUri, postCid, rootUri, rootCid, authorHandle, authorDisplayName, postText, authorPronouns ->
                         navController.navigate(
-                            ReplyRoute(postUri = postUri, postCid = postCid, rootUri = rootUri, rootCid = rootCid, authorHandle = authorHandle, authorDisplayName = authorDisplayName, postText = postText)
+                            ReplyRoute(postUri = postUri, postCid = postCid, rootUri = rootUri, rootCid = rootCid, authorHandle = authorHandle, authorDisplayName = authorDisplayName, postText = postText, authorPronouns = authorPronouns)
                         ) { launchSingleTop = true }
                     },
                     onQuote = { postUri, postCid, authorHandle, authorDisplayName, postText ->
@@ -669,9 +678,9 @@ private fun MainScreen(
                             launchSingleTop = true
                         }
                     },
-                    onReply = { postUri, postCid, rootUri, rootCid, authorHandle, authorDisplayName, postText ->
+                    onReply = { postUri, postCid, rootUri, rootCid, authorHandle, authorDisplayName, postText, authorPronouns ->
                         navController.navigate(
-                            ReplyRoute(postUri = postUri, postCid = postCid, rootUri = rootUri, rootCid = rootCid, authorHandle = authorHandle, authorDisplayName = authorDisplayName, postText = postText)
+                            ReplyRoute(postUri = postUri, postCid = postCid, rootUri = rootUri, rootCid = rootCid, authorHandle = authorHandle, authorDisplayName = authorDisplayName, postText = postText, authorPronouns = authorPronouns)
                         ) { launchSingleTop = true }
                     },
                     onQuote = { postUri, postCid, authorHandle, authorDisplayName, postText ->
@@ -703,7 +712,7 @@ private fun MainScreen(
                     onProfileClick = { did ->
                         navController.navigate(ProfileDetailRoute(actorDid = did))
                     },
-                    onReply = { postUri, postCid, rootUri, rootCid, authorHandle, authorDisplayName, postText ->
+                    onReply = { postUri, postCid, rootUri, rootCid, authorHandle, authorDisplayName, postText, authorPronouns ->
                         navController.navigate(
                             ReplyRoute(
                                 postUri = postUri,
@@ -713,6 +722,7 @@ private fun MainScreen(
                                 authorHandle = authorHandle,
                                 authorDisplayName = authorDisplayName,
                                 postText = postText,
+                                authorPronouns = authorPronouns,
                             )
                         ) { launchSingleTop = true }
                     },
@@ -750,6 +760,7 @@ private fun MainScreen(
                         authorHandle = route.authorHandle,
                         authorDisplayName = route.authorDisplayName.ifEmpty { null },
                         text = route.postText,
+                        authorPronouns = route.authorPronouns.ifEmpty { null },
                     ),
                 )
             }
@@ -955,9 +966,9 @@ private fun MainScreen(
                             launchSingleTop = true
                         }
                     },
-                    onReply = { postUri, postCid, rootUri, rootCid, authorHandle, authorDisplayName, postText ->
+                    onReply = { postUri, postCid, rootUri, rootCid, authorHandle, authorDisplayName, postText, authorPronouns ->
                         navController.navigate(
-                            ReplyRoute(postUri = postUri, postCid = postCid, rootUri = rootUri, rootCid = rootCid, authorHandle = authorHandle, authorDisplayName = authorDisplayName, postText = postText)
+                            ReplyRoute(postUri = postUri, postCid = postCid, rootUri = rootUri, rootCid = rootCid, authorHandle = authorHandle, authorDisplayName = authorDisplayName, postText = postText, authorPronouns = authorPronouns)
                         ) { launchSingleTop = true }
                     },
                     onQuote = { postUri, postCid, authorHandle, authorDisplayName, postText ->

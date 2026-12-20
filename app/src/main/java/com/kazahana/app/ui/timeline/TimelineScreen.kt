@@ -65,7 +65,7 @@ fun TimelineScreen(
     retapFlow: SharedFlow<Unit>? = null,
     onPostClick: (postUri: String) -> Unit = {},
     onProfileClick: (did: String) -> Unit = {},
-    onReply: (postUri: String, postCid: String, rootUri: String, rootCid: String, authorHandle: String, authorDisplayName: String, postText: String) -> Unit = { _, _, _, _, _, _, _ -> },
+    onReply: (postUri: String, postCid: String, rootUri: String, rootCid: String, authorHandle: String, authorDisplayName: String, postText: String, authorPronouns: String) -> Unit = { _, _, _, _, _, _, _, _ -> },
     onQuote: (postUri: String, postCid: String, authorHandle: String, authorDisplayName: String, postText: String) -> Unit = { _, _, _, _, _ -> },
     onViewQuotes: (postUri: String) -> Unit = {},
     onHashtagClick: (String) -> Unit = {},
@@ -240,6 +240,7 @@ fun TimelineScreen(
                                         feedPost.post.author.handle,
                                         feedPost.post.author.displayName ?: "",
                                         record?.text ?: "",
+                                        feedPost.post.author.pronouns ?: "",
                                     )
                                 },
                                 onLike = { uri, cid, likeUri -> viewModel.toggleLike(uri, cid, likeUri) },

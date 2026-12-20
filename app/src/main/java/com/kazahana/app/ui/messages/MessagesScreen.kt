@@ -16,13 +16,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Badge
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -69,6 +72,10 @@ fun MessagesScreen(
     val uiState by viewModel.uiState.collectAsState()
     var showNewMenu by remember { mutableStateOf(false) }
 
+    val shownConversations = remember(uiState.conversations, uiState.searchQuery, myDid) {
+        filterConversations(uiState.conversations, uiState.searchQuery, myDid)
+    }
+
     LaunchedEffect(retapFlow) {
         retapFlow?.collect {
             viewModel.refresh()
@@ -113,6 +120,23 @@ fun MessagesScreen(
             },
             windowInsets = WindowInsets(0, 0, 0, 0),
         )
+        OutlinedTextField(
+            value = uiState.searchQuery,
+            onValueChange = { viewModel.setSearchQuery(it) },
+            placeholder = { Text(stringResource(R.string.messages_search_conversations)) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            trailingIcon = {
+                if (uiState.searchQuery.isNotEmpty()) {
+                    IconButton(onClick = { viewModel.setSearchQuery("") }) {
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_clear))
+                    }
+                }
+            },
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+        )
         PullToRefreshBox(
             isRefreshing = uiState.isRefreshing,
             onRefresh = { viewModel.refresh() },
@@ -132,18 +156,25 @@ fun MessagesScreen(
                         )
                     }
                 }
-                uiState.conversations.isEmpty() -> {
+                shownConversations.isEmpty() -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = stringResource(R.string.messages_empty),
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
-                        )
+                        if (uiState.isSearchLoadingMore) {
+                            CircularProgressIndicator()
+                        } else {
+                            Text(
+                                text = stringResource(
+                                    if (uiState.searchQuery.isBlank()) R.string.messages_empty
+                                    else R.string.messages_search_no_results
+                                ),
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                            )
+                        }
                     }
                 }
                 else -> {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
                         items(
-                            items = uiState.conversations,
+                            items = shownConversations,
                             key = { it.id },
                         ) { convo ->
                             ConvoRow(
@@ -166,6 +197,32 @@ fun MessagesScreen(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Filters by the other participant's display name or handle for 1:1 convos, and by
+ * the group name for groups. Matching is case-insensitive and ignores a leading "@".
+ */
+internal fun filterConversations(
+    conversations: List<ConvoView>,
+    query: String,
+    myDid: String,
+): List<ConvoView> {
+    val needle = query.trim().removePrefix("@").lowercase()
+    if (needle.isEmpty()) return conversations
+    return conversations.filter { convo ->
+        val group = convo.groupInfo
+        if (group != null) {
+            group.name.lowercase().contains(needle)
+        } else {
+            convo.members.any { member ->
+                member.did != myDid && (
+                    member.displayName?.lowercase()?.contains(needle) == true ||
+                        member.handle.lowercase().contains(needle)
+                    )
             }
         }
     }

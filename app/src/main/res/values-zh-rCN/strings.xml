@@ -22,6 +22,8 @@
     <string name="compose_alt_title">替代文本</string>
     <string name="compose_alt_hint">描述这张图片</string>
     <string name="compose_video_alt_hint">描述这个视频</string>
+    <string name="compose_video_too_large">视频大小不能超过 300MB</string>
+    <string name="compose_video_too_long">视频时长不能超过 10 分钟</string>
     <string name="compose_reply_title">回复</string>
     <string name="compose_quote_title">引用</string>
     <string name="compose_fetching_link_card">正在获取链接卡片…</string>
@@ -52,6 +54,11 @@
     <string name="post_save_media">保存图片/视频</string>
     <string name="post_media_saved">媒体已保存</string>
     <string name="post_media_save_failed">保存媒体失败</string>
+    <string name="post_save_as_image">保存为图片</string>
+    <string name="post_copy_as_image">复制为图片</string>
+    <string name="post_image_saved">图片已保存</string>
+    <string name="post_image_copied">图片已复制</string>
+    <string name="post_image_failed">创建图片失败</string>
     <string name="alt_image_prefix">图片</string>
     <string name="thread_title">话题</string>
     <string name="notification_title">通知</string>
@@ -75,6 +82,8 @@
     <string name="profile_follow">关注</string>
     <string name="profile_unfollow">已关注</string>
     <string name="profile_follows_you">关注了你</string>
+    <string name="profile_links">链接</string>
+    <string name="profile_open_in_web">在 Bluesky 网页版中打开</string>
     <string name="profile_tab_posts">帖子</string>
     <string name="profile_tab_replies">回复</string>
     <string name="profile_tab_media">媒体</string>
@@ -289,6 +298,8 @@
     <string name="messages_new_conversation">新对话</string>
     <string name="messages_request">消息请求</string>
     <string name="messages_search_user">搜索用户…</string>
+    <string name="messages_search_conversations">搜索会话…</string>
+    <string name="messages_search_no_results">未找到会话</string>
 
     <!-- Post extras -->
     <string name="post_copy_link">复制链接</string>
@@ -297,7 +308,12 @@
     <string name="post_quote">引用</string>
     <string name="post_quote_post">引用帖子</string>
     <string name="post_quotes_title">引用</string>
+    <string name="post_quotes_sort_top">热门</string>
+    <string name="post_quotes_sort_latest">最新</string>
     <string name="post_op_thread">话题串 %1$d/%2$d</string>
+    <string name="post_hashtag_post_with">使用此标签发帖</string>
+    <string name="post_hashtag_copy">复制标签</string>
+    <string name="post_hashtag_copied">标签已复制</string>
     <string name="post_view_quotes">查看引用</string>
 
     <!-- Profile extras -->

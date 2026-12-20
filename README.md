@@ -23,15 +23,15 @@ Kazahana is designed as a **lightweight companion app** — not a full-featured 
 ## Features
 
 - **Timeline** — Home timeline with pull-to-refresh, infinite scroll, feed/list switching, and OP thread numbering badges (e.g. 2/3)
-- **Posting** — Text, images (with ALT text), reply, quote repost, thread gate / post gate
-- **Rich text** — Mentions, URLs, and hashtags with automatic facet generation
+- **Posting** — Text, images (with ALT text), video (checked against the 10-minute / 300MB limits before upload), reply, quote repost, quote list sorting (top / latest), save or copy a post as an image, thread gate / post gate
+- **Rich text** — Mentions, URLs, and hashtags with automatic facet generation, plus a hashtag long-press menu (post with tag / copy tag)
 - **Media** — Image grid, fullscreen lightbox with pinch-zoom, ALT text for images and videos (badge + caption, shown in quotes and notifications too), video playback (HLS)
 - **Link cards** — OGP metadata preview for shared URLs, plus Standard Site extended cards (publication, author, reading time, publish date)
 - **Notifications** — Notification list with unread badge, background polling
-- **Profile** — User profile with tabs (posts / replies / media / likes / starter packs), follow / unfollow, and profile QR code sharing (copy / share / save)
+- **Profile** — User profile with tabs (posts / replies / media / likes / starter packs), follow / unfollow, pronouns, profile links (display only), open in Bluesky web, and profile QR code sharing (copy / share / save)
 - **Search** — Posts and users, with search history (save / delete / clear)
 - **Feed management** — Custom feeds and lists with show/hide toggle and reorder
-- **Direct messages & group chat** — Conversation list, send/receive, reactions, and group chats (create, invite links, member management, join request approval, lock, privacy settings)
+- **Direct messages & group chat** — Conversation list (searchable by name, handle or group name), send/receive, reactions, and group chats (create, invite links, member management, join request approval, lock, privacy settings)
 - **Moderation** — Content labels, filtering, blur, and reporting
 - **BSAF support** — Structured alert feed with bot badge and severity color border
 - **Evacuation Assist** — Surfaces the nearest Designated Emergency Evacuation Sites (GSI data, bundled for offline use) in response to JMA weather warning levels (bsaf-kikikuru-bot). Persistent banner, OS maps navigation hand-off, and a simple compass navigator. Optional feature (off by default)
