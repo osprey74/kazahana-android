@@ -35,6 +35,8 @@
     <string name="compose_alt_title">Alt text</string>
     <string name="compose_alt_hint">Describe this image</string>
     <string name="compose_video_alt_hint">Describe this video</string>
+    <string name="compose_video_too_large">Videos must be 300MB or smaller</string>
+    <string name="compose_video_too_long">Videos must be 10 minutes or shorter</string>
     <string name="compose_reply_title">Reply</string>
     <string name="compose_quote_title">Quote</string>
     <string name="compose_fetching_link_card">Fetching link card…</string>
@@ -86,12 +88,22 @@
     <string name="post_save_media">Save images/videos</string>
     <string name="post_media_saved">Media saved</string>
     <string name="post_media_save_failed">Failed to save media</string>
+    <string name="post_save_as_image">Save as image</string>
+    <string name="post_copy_as_image">Copy as image</string>
+    <string name="post_image_saved">Image saved</string>
+    <string name="post_image_copied">Image copied</string>
+    <string name="post_image_failed">Failed to create image</string>
     <string name="post_share">Share</string>
     <string name="post_quote">Quote</string>
     <string name="post_quote_post">Quote post</string>
     <string name="post_view_quotes">View quotes</string>
     <string name="post_quotes_title">Quotes</string>
+    <string name="post_quotes_sort_top">Top</string>
+    <string name="post_quotes_sort_latest">Latest</string>
     <string name="post_op_thread">Thread %1$d/%2$d</string>
+    <string name="post_hashtag_post_with">Post with tag</string>
+    <string name="post_hashtag_copy">Copy tag</string>
+    <string name="post_hashtag_copied">Tag copied</string>
 
     <!-- ALT text -->
     <string name="alt_image_prefix">Image </string>
@@ -123,6 +135,8 @@
     <string name="profile_follow">Follow</string>
     <string name="profile_unfollow">Following</string>
     <string name="profile_follows_you">Follows you</string>
+    <string name="profile_links">Links</string>
+    <string name="profile_open_in_web">Open in Bluesky web</string>
     <string name="profile_tab_posts">Posts</string>
     <string name="profile_tab_replies">Replies</string>
     <string name="profile_tab_media">Media</string>
@@ -165,6 +179,8 @@
     <string name="messages_delete_confirm">Delete message</string>
     <string name="messages_new_conversation">New conversation</string>
     <string name="messages_search_user">Search users…</string>
+    <string name="messages_search_conversations">Search conversations…</string>
+    <string name="messages_search_no_results">No conversations found</string>
     <string name="messages_request">Message request</string>
     <string name="messages_accept">Accept</string>
     <string name="dm_search_history">Recent</string>

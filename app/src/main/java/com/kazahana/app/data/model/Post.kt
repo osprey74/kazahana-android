@@ -129,6 +129,9 @@ data class ProfileViewBasic(
     val avatar: String? = null,
     val labels: List<ContentLabel> = emptyList(),
     val verification: VerificationState? = null,
+    /** Free-form pronouns (max 20 graphemes), app.bsky.actor.profile#pronouns. */
+    val pronouns: String? = null,
+    val viewer: ProfileViewerState? = null,
 )
 
 /**

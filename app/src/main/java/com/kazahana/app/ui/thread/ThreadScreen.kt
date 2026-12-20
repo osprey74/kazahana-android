@@ -66,7 +66,7 @@ fun ThreadScreen(
     onNavigateBack: () -> Unit,
     onPostClick: (postUri: String) -> Unit = {},
     onProfileClick: (did: String) -> Unit = {},
-    onReply: (postUri: String, postCid: String, rootUri: String, rootCid: String, authorHandle: String, authorDisplayName: String, postText: String) -> Unit = { _, _, _, _, _, _, _ -> },
+    onReply: (postUri: String, postCid: String, rootUri: String, rootCid: String, authorHandle: String, authorDisplayName: String, postText: String, authorPronouns: String) -> Unit = { _, _, _, _, _, _, _, _ -> },
     onQuote: (postUri: String, postCid: String, authorHandle: String, authorDisplayName: String, postText: String) -> Unit = { _, _, _, _, _ -> },
     onViewQuotes: (postUri: String) -> Unit = {},
     onHashtagClick: (String) -> Unit = {},
@@ -245,6 +245,7 @@ fun ThreadScreen(
                                             reply.author.handle,
                                             reply.author.displayName ?: "",
                                             parsePostText(reply),
+                                            reply.author.pronouns ?: "",
                                         )
                                     },
                                     onLike = { uri, cid, likeUri -> viewModel.toggleLike(uri, cid, likeUri) },
@@ -371,7 +372,7 @@ private fun ThreadPostItem(
     rootCid: String,
     onClick: (() -> Unit)?,
     onAuthorClick: (did: String) -> Unit,
-    onReply: (String, String, String, String, String, String, String) -> Unit,
+    onReply: (String, String, String, String, String, String, String, String) -> Unit,
     onLike: (String, String, String?) -> Unit,
     onRepost: (String, String, String?) -> Unit,
     onBookmark: (String, String, String?) -> Unit,
@@ -420,6 +421,7 @@ private fun ThreadPostItem(
                     post.author.handle,
                     post.author.displayName ?: "",
                     parsePostText(post),
+                    post.author.pronouns ?: "",
                 )
             },
             onLike = onLike,

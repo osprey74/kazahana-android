@@ -20,6 +20,25 @@ data class ProfileViewDetailed(
     val createdAt: String? = null,
     val pinnedPost: PinnedPost? = null,
     val verification: VerificationState? = null,
+    /** Free-form pronouns (max 20 graphemes), app.bsky.actor.profile#pronouns. */
+    val pronouns: String? = null,
+    /** Profile links (app.bsky.actor.link), in display order. Display only. */
+    val links: List<ProfileLinkView> = emptyList(),
+)
+
+/**
+ * app.bsky.actor.defs#profileLinkView — an external link shown on a profile.
+ * Written as a separate `app.bsky.actor.link` record and returned by getProfile.
+ * kazahana only displays them; editing is done in the official client.
+ */
+@Serializable
+data class ProfileLinkView(
+    val uri: String,
+    val cid: String? = null,
+    val url: String,
+    val title: String? = null,
+    val icon: String? = null,
+    val labels: List<ContentLabel> = emptyList(),
 )
 
 @Serializable

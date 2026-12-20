@@ -1,11 +1,16 @@
 package com.kazahana.app.ui.common
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.text.ClickableText
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,10 +21,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.dp
+import com.kazahana.app.R
 import com.kazahana.app.data.model.Facet
 import com.kazahana.app.data.richtext.RichTextParser
 
@@ -29,9 +39,10 @@ import com.kazahana.app.data.richtext.RichTextParser
  * When [facets] are provided (from server), uses those with proper UTF-8 byte offset
  * conversion. Otherwise falls back to local auto-detection via [RichTextParser].
  *
- * When [onLongPress] is provided, uses a plain Text with combinedClickable so that
- * long-press gestures are not swallowed. Link taps are still handled but only when
- * the tap lands on an annotated span.
+ * When [onLongPress] is provided, or the text can contain hashtags ([onHashtagClick]),
+ * a plain Text with gesture detection is used so that long-press is not swallowed.
+ * Link taps are still handled, but only when the tap lands on an annotated span.
+ * A long press on a hashtag opens the tag menu instead of calling [onLongPress].
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -102,27 +113,78 @@ fun RichTextContent(
         }
     }
 
-    if (onLongPress != null) {
+    // Long-pressing a hashtag opens its own menu (post with tag / copy tag), so the
+    // gesture-handling branch is also used when the caller passed no [onLongPress].
+    val postWithHashtag = LocalPostWithHashtag.current
+    var menuTag by remember { mutableStateOf<String?>(null) }
+    var menuOffset by remember { mutableStateOf(DpOffset.Zero) }
+    val density = LocalDensity.current
+
+    if (onLongPress != null || onHashtagClick != null) {
         // Detect taps (to follow links) while preserving long-press for the DM
         // reaction picker. A plain Text alone would swallow link taps entirely.
         var layoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
-        Text(
-            text = annotatedString,
-            style = style,
-            onTextLayout = { layoutResult = it },
-            modifier = modifier.pointerInput(annotatedString) {
-                detectTapGestures(
-                    onLongPress = { onLongPress() },
-                    onTap = { pos ->
-                        val offset = layoutResult?.getOffsetForPosition(pos) ?: -1
-                        val handled = offset >= 0 && handleAnnotationClick(
-                            annotatedString, offset, context, onHashtagClick, onMentionClick, onUrlClick,
-                        )
-                        if (!handled) onNonLinkClick?.invoke()
-                    },
-                )
-            },
-        )
+        Box {
+            Text(
+                text = annotatedString,
+                style = style,
+                onTextLayout = { layoutResult = it },
+                modifier = modifier.pointerInput(annotatedString) {
+                    detectTapGestures(
+                        onLongPress = { pos ->
+                            val offset = layoutResult?.getOffsetForPosition(pos) ?: -1
+                            val tag = if (offset >= 0) {
+                                annotatedString
+                                    .getStringAnnotations("HASHTAG", offset, offset)
+                                    .firstOrNull()?.item
+                            } else {
+                                null
+                            }
+                            if (tag != null) {
+                                menuOffset = with(density) { DpOffset(pos.x.toDp(), pos.y.toDp()) }
+                                menuTag = tag
+                            } else {
+                                onLongPress?.invoke()
+                            }
+                        },
+                        onTap = { pos ->
+                            val offset = layoutResult?.getOffsetForPosition(pos) ?: -1
+                            val handled = offset >= 0 && handleAnnotationClick(
+                                annotatedString, offset, context, onHashtagClick, onMentionClick, onUrlClick,
+                            )
+                            if (!handled) onNonLinkClick?.invoke()
+                        },
+                    )
+                },
+            )
+
+            val tag = menuTag
+            if (tag != null) {
+                val copiedMessage = stringResource(R.string.post_hashtag_copied)
+                DropdownMenu(
+                    expanded = true,
+                    onDismissRequest = { menuTag = null },
+                    offset = menuOffset,
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.post_hashtag_post_with)) },
+                        onClick = {
+                            menuTag = null
+                            postWithHashtag(tag)
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.post_hashtag_copy)) },
+                        onClick = {
+                            menuTag = null
+                            val clipboard = context.getSystemService(ClipboardManager::class.java)
+                            clipboard?.setPrimaryClip(ClipData.newPlainText("hashtag", "#$tag"))
+                            Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show()
+                        },
+                    )
+                }
+            }
+        }
     } else {
         ClickableText(
             text = annotatedString,

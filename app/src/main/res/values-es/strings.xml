@@ -22,6 +22,8 @@
     <string name="compose_alt_title">Texto alternativo</string>
     <string name="compose_alt_hint">Describe esta imagen</string>
     <string name="compose_video_alt_hint">Describe este video</string>
+    <string name="compose_video_too_large">Los vídeos deben pesar 300MB como máximo</string>
+    <string name="compose_video_too_long">Los vídeos deben durar 10 minutos como máximo</string>
     <string name="compose_reply_title">Respuesta</string>
     <string name="compose_quote_title">Cita</string>
     <string name="compose_fetching_link_card">Obteniendo tarjeta de enlace…</string>
@@ -52,6 +54,11 @@
     <string name="post_save_media">Guardar imágenes/videos</string>
     <string name="post_media_saved">Medios guardados</string>
     <string name="post_media_save_failed">Error al guardar medios</string>
+    <string name="post_save_as_image">Guardar como imagen</string>
+    <string name="post_copy_as_image">Copiar como imagen</string>
+    <string name="post_image_saved">Imagen guardada</string>
+    <string name="post_image_copied">Imagen copiada</string>
+    <string name="post_image_failed">Error al crear la imagen</string>
     <string name="alt_image_prefix">Imagen </string>
     <string name="thread_title">Hilo</string>
     <string name="notification_title">Notificaciones</string>
@@ -75,6 +82,8 @@
     <string name="profile_follow">Seguir</string>
     <string name="profile_unfollow">Siguiendo</string>
     <string name="profile_follows_you">Te sigue</string>
+    <string name="profile_links">Enlaces</string>
+    <string name="profile_open_in_web">Abrir en Bluesky web</string>
     <string name="profile_tab_posts">Publicaciones</string>
     <string name="profile_tab_replies">Respuestas</string>
     <string name="profile_tab_media">Medios</string>
@@ -289,6 +298,8 @@
     <string name="messages_new_conversation">Nueva conversación</string>
     <string name="messages_request">Solicitud de mensaje</string>
     <string name="messages_search_user">Buscar usuarios…</string>
+    <string name="messages_search_conversations">Buscar conversaciones…</string>
+    <string name="messages_search_no_results">No se encontraron conversaciones</string>
 
     <!-- Post extras -->
     <string name="post_copy_link">Copiar enlace</string>
@@ -297,7 +308,12 @@
     <string name="post_quote">Citar</string>
     <string name="post_quote_post">Citar publicación</string>
     <string name="post_quotes_title">Citas</string>
+    <string name="post_quotes_sort_top">Destacados</string>
+    <string name="post_quotes_sort_latest">Recientes</string>
     <string name="post_op_thread">Hilo %1$d/%2$d</string>
+    <string name="post_hashtag_post_with">Publicar con esta etiqueta</string>
+    <string name="post_hashtag_copy">Copiar etiqueta</string>
+    <string name="post_hashtag_copied">Etiqueta copiada</string>
     <string name="post_view_quotes">Ver citas</string>
 
     <!-- Profile extras -->

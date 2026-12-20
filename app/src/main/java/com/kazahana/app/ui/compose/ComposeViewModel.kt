@@ -1,6 +1,7 @@
 package com.kazahana.app.ui.compose
 
 import android.content.Context
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -31,6 +32,7 @@ import com.kazahana.app.data.repository.VideoUploadPhase
 import io.ktor.client.call.body
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,6 +43,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 data class AttachedImage(
@@ -65,6 +68,8 @@ data class ReplyTarget(
     val authorHandle: String,
     val authorDisplayName: String?,
     val text: String,
+    /** app.bsky.actor.profile#pronouns of the author, shown next to their name. */
+    val authorPronouns: String? = null,
 )
 
 data class QuoteTarget(
@@ -184,6 +189,9 @@ class ComposeViewModel @Inject constructor(
         // Note: the embed.video lexicon blob maxSize is still 100 MB; 300 MB is the
         // server-side (video.bsky.app) accept-and-transcode ceiling.
         const val MAX_VIDEO_BYTES = 300_000_000L // 300MB
+
+        /** 10 minutes, the official client's limit (VIDEO_MAX_DURATION_MS in social-app). */
+        const val MAX_VIDEO_DURATION_MS = 10L * 60L * 1000L
         private const val VIA_NAME = "kazahana for Android"
     }
 
@@ -226,9 +234,40 @@ class ComposeViewModel @Inject constructor(
 
     fun addVideo(uri: Uri, mimeType: String, sizeBytes: Long) {
         if (sizeBytes > MAX_VIDEO_BYTES) {
-            _uiState.update { it.copy(error = "Video too large (${sizeBytes / 1_048_576} MB). Max 300 MB.") }
+            _uiState.update { it.copy(error = context.getString(R.string.compose_video_too_large)) }
             return
         }
+        viewModelScope.launch {
+            val durationMs = readVideoDurationMs(uri)
+            if (durationMs != null && durationMs > MAX_VIDEO_DURATION_MS) {
+                _uiState.update { it.copy(error = context.getString(R.string.compose_video_too_long)) }
+                return@launch
+            }
+            attachVideo(uri, mimeType, sizeBytes)
+        }
+    }
+
+    /**
+     * Reads the duration from the file's metadata. Returns null when the container cannot
+     * be decoded (some .mov / .mpeg files) — the server then decides.
+     */
+    private suspend fun readVideoDurationMs(uri: Uri): Long? = withContext(Dispatchers.IO) {
+        val retriever = MediaMetadataRetriever()
+        try {
+            retriever.setDataSource(context, uri)
+            retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()
+        } catch (e: Exception) {
+            null
+        } finally {
+            try {
+                retriever.release()
+            } catch (e: Exception) {
+                // ignore
+            }
+        }
+    }
+
+    private fun attachVideo(uri: Uri, mimeType: String, sizeBytes: Long) {
         _uiState.update { state ->
             state.copy(
                 video = AttachedVideo(uri = uri, mimeType = mimeType, sizeBytes = sizeBytes),

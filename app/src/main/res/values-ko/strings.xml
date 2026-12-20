@@ -22,6 +22,8 @@
     <string name="compose_alt_title">대체 텍스트</string>
     <string name="compose_alt_hint">이 이미지를 설명해 주세요</string>
     <string name="compose_video_alt_hint">이 동영상을 설명해 주세요</string>
+    <string name="compose_video_too_large">동영상은 300MB 이하여야 합니다</string>
+    <string name="compose_video_too_long">동영상은 10분 이하여야 합니다</string>
     <string name="compose_reply_title">답글</string>
     <string name="compose_quote_title">인용</string>
     <string name="compose_fetching_link_card">링크 카드 가져오는 중…</string>
@@ -52,6 +54,11 @@
     <string name="post_save_media">이미지/동영상 저장</string>
     <string name="post_media_saved">미디어 저장됨</string>
     <string name="post_media_save_failed">미디어 저장 실패</string>
+    <string name="post_save_as_image">이미지로 저장</string>
+    <string name="post_copy_as_image">이미지로 복사</string>
+    <string name="post_image_saved">이미지 저장됨</string>
+    <string name="post_image_copied">이미지 복사됨</string>
+    <string name="post_image_failed">이미지 생성 실패</string>
     <string name="alt_image_prefix">이미지 </string>
     <string name="thread_title">스레드</string>
     <string name="notification_title">알림</string>
@@ -75,6 +82,8 @@
     <string name="profile_follow">팔로우</string>
     <string name="profile_unfollow">팔로잉</string>
     <string name="profile_follows_you">나를 팔로우 중</string>
+    <string name="profile_links">링크</string>
+    <string name="profile_open_in_web">Bluesky 웹에서 열기</string>
     <string name="profile_tab_posts">게시물</string>
     <string name="profile_tab_replies">답글</string>
     <string name="profile_tab_media">미디어</string>
@@ -289,6 +298,8 @@
     <string name="messages_new_conversation">새 대화</string>
     <string name="messages_request">메시지 요청</string>
     <string name="messages_search_user">사용자 검색…</string>
+    <string name="messages_search_conversations">대화 검색…</string>
+    <string name="messages_search_no_results">대화를 찾을 수 없습니다</string>
 
     <!-- Post extras -->
     <string name="post_copy_link">링크 복사</string>
@@ -297,7 +308,12 @@
     <string name="post_quote">인용</string>
     <string name="post_quote_post">게시물 인용</string>
     <string name="post_quotes_title">인용</string>
+    <string name="post_quotes_sort_top">인기순</string>
+    <string name="post_quotes_sort_latest">최신순</string>
     <string name="post_op_thread">스레드 %1$d/%2$d</string>
+    <string name="post_hashtag_post_with">이 태그로 게시</string>
+    <string name="post_hashtag_copy">태그 복사</string>
+    <string name="post_hashtag_copied">태그가 복사되었습니다</string>
     <string name="post_view_quotes">인용 보기</string>
 
     <!-- Profile extras -->

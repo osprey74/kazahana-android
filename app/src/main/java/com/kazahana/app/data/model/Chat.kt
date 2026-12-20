@@ -86,6 +86,8 @@ data class ChatMember(
     val handle: String,
     val displayName: String? = null,
     val avatar: String? = null,
+    /** Free-form pronouns (max 20 graphemes), app.bsky.actor.profile#pronouns. */
+    val pronouns: String? = null,
     // profileViewBasic.kind — union whose #groupConvoMember member carries `role`.
     val kind: JsonElement? = null,
 ) {

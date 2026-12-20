@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.GTranslate
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.NotificationsOff
@@ -50,6 +51,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.rememberCoroutineScope
+import com.kazahana.app.data.util.MediaSaver
+import com.kazahana.app.data.util.PostImageRenderer
+import kotlinx.coroutines.launch
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -119,6 +125,42 @@ fun PostCard(
             AppJson.decodeFromJsonElement<PostRecord>(post.record)
         } catch (_: Exception) {
             null
+        }
+    }
+
+    val imageContext = LocalContext.current
+    val imageScope = rememberCoroutineScope()
+    val imageIsDark = isSystemInDarkTheme()
+    // Media that moderation hides or blurs is left out of the rendered card.
+    val imageIncludesMedia = !moderationDecision.shouldHide && !moderationDecision.shouldWarn
+    val quotedForImage = remember(post.embed?.quotedRecord) {
+        post.embed?.quotedRecord?.let {
+            try {
+                AppJson.decodeFromJsonElement<EmbedViewRecord>(it)
+            } catch (_: Exception) {
+                null
+            }
+        }
+    }
+
+    /** Renders the card, then hands it to [onReady]; shows the failure toast otherwise. */
+    fun renderPostImage(onReady: suspend (android.graphics.Bitmap) -> Boolean) {
+        imageScope.launch {
+            val bitmap = PostImageRenderer.render(
+                post = post,
+                record = record,
+                quoted = quotedForImage,
+                includeMedia = imageIncludesMedia,
+                dark = imageIsDark,
+            )
+            val ok = bitmap != null && onReady(bitmap)
+            if (!ok) {
+                Toast.makeText(
+                    imageContext,
+                    imageContext.getString(R.string.post_image_failed),
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
         }
     }
 
@@ -446,6 +488,36 @@ fun PostCard(
                     onSaveMedia(imageUrls, savedVideo?.playlist, savedVideo?.thumbnail)
                 }
             } else null,
+            onSaveAsImage = {
+                renderPostImage { bitmap ->
+                    val saved = MediaSaver.saveBitmap(imageContext, bitmap)
+                    if (saved) {
+                        Toast.makeText(
+                            imageContext,
+                            imageContext.getString(R.string.post_image_saved),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                    saved
+                }
+            },
+            onCopyAsImage = {
+                renderPostImage { bitmap ->
+                    val uri = PostImageRenderer.cacheAsSharableFile(imageContext, bitmap)
+                    if (uri != null) {
+                        val clipboard = imageContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(
+                            ClipData.newUri(imageContext.contentResolver, "kazahana", uri),
+                        )
+                        Toast.makeText(
+                            imageContext,
+                            imageContext.getString(R.string.post_image_copied),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                    uri != null
+                }
+            },
             modifier = Modifier.padding(start = 66.dp, end = 16.dp, bottom = 8.dp),
         )
 
@@ -610,6 +682,8 @@ private fun ActionBar(
     onBlockUser: ((authorDid: String, authorHandle: String) -> Unit)? = null,
     hasMedia: Boolean = false,
     onSaveMedia: (() -> Unit)? = null,
+    onSaveAsImage: (() -> Unit)? = null,
+    onCopyAsImage: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -769,6 +843,39 @@ private fun ActionBar(
                         onClick = {
                             showMenu = false
                             onSaveMedia()
+                        },
+                    )
+                }
+                // Save / copy the post itself as a PNG card
+                if (onSaveAsImage != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.post_save_as_image)) },
+                        leadingIcon = {
+                            Icon(
+                                Icons.Outlined.Image,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        },
+                        onClick = {
+                            showMenu = false
+                            onSaveAsImage()
+                        },
+                    )
+                }
+                if (onCopyAsImage != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.post_copy_as_image)) },
+                        leadingIcon = {
+                            Icon(
+                                Icons.Outlined.ContentCopy,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        },
+                        onClick = {
+                            showMenu = false
+                            onCopyAsImage()
                         },
                     )
                 }

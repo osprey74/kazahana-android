@@ -679,6 +679,7 @@ fun ComposeScreen(
                     label = stringResource(R.string.compose_replying_to),
                     authorName = reply.authorDisplayName ?: "@${reply.authorHandle}",
                     text = reply.text,
+                    pronouns = reply.authorPronouns,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
             }
@@ -1056,6 +1057,7 @@ private fun ReplyQuotePreview(
     label: String,
     authorName: String,
     text: String,
+    pronouns: String? = null,
 ) {
     Column(
         modifier = Modifier
@@ -1066,11 +1068,22 @@ private fun ReplyQuotePreview(
             )
             .padding(12.dp),
     ) {
-        Text(
-            text = "$label $authorName",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "$label $authorName",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            val shownPronouns = pronouns?.trim()?.takeIf { it.isNotEmpty() }
+            if (shownPronouns != null) {
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = shownPronouns,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         if (text.isNotBlank()) {
             Spacer(modifier = Modifier.height(4.dp))
             Text(

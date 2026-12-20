@@ -22,6 +22,8 @@
     <string name="compose_alt_title">Teks alternatif</string>
     <string name="compose_alt_hint">Deskripsikan gambar ini</string>
     <string name="compose_video_alt_hint">Deskripsikan video ini</string>
+    <string name="compose_video_too_large">Ukuran video maksimal 300MB</string>
+    <string name="compose_video_too_long">Durasi video maksimal 10 menit</string>
     <string name="compose_reply_title">Balas</string>
     <string name="compose_quote_title">Kutip</string>
     <string name="compose_fetching_link_card">Mengambil kartu tautan…</string>
@@ -52,6 +54,11 @@
     <string name="post_save_media">Simpan gambar/video</string>
     <string name="post_media_saved">Media tersimpan</string>
     <string name="post_media_save_failed">Gagal menyimpan media</string>
+    <string name="post_save_as_image">Simpan sebagai gambar</string>
+    <string name="post_copy_as_image">Salin sebagai gambar</string>
+    <string name="post_image_saved">Gambar tersimpan</string>
+    <string name="post_image_copied">Gambar disalin</string>
+    <string name="post_image_failed">Gagal membuat gambar</string>
     <string name="alt_image_prefix">Gambar </string>
     <string name="thread_title">Utas</string>
     <string name="notification_title">Notifikasi</string>
@@ -75,6 +82,8 @@
     <string name="profile_follow">Ikuti</string>
     <string name="profile_unfollow">Mengikuti</string>
     <string name="profile_follows_you">Mengikuti Anda</string>
+    <string name="profile_links">Tautan</string>
+    <string name="profile_open_in_web">Buka di Bluesky web</string>
     <string name="profile_tab_posts">Postingan</string>
     <string name="profile_tab_replies">Balasan</string>
     <string name="profile_tab_media">Media</string>
@@ -289,6 +298,8 @@
     <string name="messages_new_conversation">Percakapan baru</string>
     <string name="messages_request">Permintaan pesan</string>
     <string name="messages_search_user">Cari pengguna…</string>
+    <string name="messages_search_conversations">Cari percakapan…</string>
+    <string name="messages_search_no_results">Percakapan tidak ditemukan</string>
 
     <!-- Post extras -->
     <string name="post_copy_link">Salin tautan</string>
@@ -297,7 +308,12 @@
     <string name="post_quote">Kutip</string>
     <string name="post_quote_post">Kutip postingan</string>
     <string name="post_quotes_title">Kutipan</string>
+    <string name="post_quotes_sort_top">Teratas</string>
+    <string name="post_quotes_sort_latest">Terbaru</string>
     <string name="post_op_thread">Utas %1$d/%2$d</string>
+    <string name="post_hashtag_post_with">Posting dengan tag ini</string>
+    <string name="post_hashtag_copy">Salin tag</string>
+    <string name="post_hashtag_copied">Tag disalin</string>
     <string name="post_view_quotes">Lihat kutipan</string>
 
     <!-- Profile extras -->
