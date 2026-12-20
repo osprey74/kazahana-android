@@ -170,7 +170,8 @@ GitHub の Actions タブで **Promote to Production** を手動実行する。
 
 | 症状 | 対処 |
 |---|---|
-| `The caller does not have permission` | Play Console の権限付与が未反映。数時間待って再実行する |
+| `The caller does not have permission`（アップロード時） | Play Console の権限付与が未反映。数時間待って再実行する |
+| `403 ... commit` で昇格が失敗する | サービスアカウントに**製品版へのリリース権限が無い**。Play Console →「ユーザーとアクセス権」→ 該当サービスアカウント →「アプリの権限」→ リリース欄の **「製品版へのリリース」** を許可する（テストトラックの権限だけでは内部テストまでしかできない）。コミット前に失敗するため、Play 側の状態は変わらない |
 | `APK specifies a version code that has already been used` | `versionCode` の更新漏れ |
 | `Changes cannot be sent for review automatically` | Console で未完了の下書きリリースが残っている。Console で破棄してから再実行 |
 | KSP の `cleanFilenames` エラー | `./gradlew --stop` の後に `./gradlew clean` を実行（コード起因ではない） |
