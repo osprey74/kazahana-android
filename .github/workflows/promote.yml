@@ -1,0 +1,99 @@
+name: Promote to Production
+
+# 内部テストトラックにあるリリースを製品版トラックへ昇格する。
+# ビルドはせず、アップロード済みの AAB をそのまま昇格させる。
+# 「What's new」は app/src/main/play/release-notes/<locale>/production.txt を使う。
+on:
+  workflow_dispatch:
+    inputs:
+      user_fraction:
+        description: '段階公開の割合（例: 0.1 = 10%）。空欄なら全ユーザーへ公開する'
+        required: false
+        default: ''
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Verify required secrets
+        env:
+          ANDROID_PUBLISHER_CREDENTIALS: ${{ secrets.ANDROID_PUBLISHER_CREDENTIALS }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          missing=""
+          for name in ANDROID_PUBLISHER_CREDENTIALS GOOGLE_SERVICES_JSON; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::未登録の Secrets:$missing — docs/release-automation.md を参照してください"
+            exit 1
+          fi
+
+      # 製品版の文面が無いまま昇格すると、GPP は前リリースの文面を複製する。
+      - name: Verify production release notes
+        env:
+          USER_FRACTION: ${{ inputs.user_fraction }}
+        run: |
+          set -euo pipefail
+          if [ -n "$USER_FRACTION" ]; then
+            case "$USER_FRACTION" in
+              0.[0-9]|0.[0-9][0-9]) ;;
+              *) echo "::error::段階公開の割合は 0.1 や 0.25 の形式で指定してください（指定値: $USER_FRACTION）"; exit 1 ;;
+            esac
+          fi
+          for dir in app/src/main/play/release-notes/*/; do
+            f="${dir}production.txt"
+            if [ ! -s "$f" ]; then
+              echo "::error::$f がありません（または空です）"
+              exit 1
+            fi
+            chars=$(python3 -c "import sys; print(len(open(sys.argv[1], encoding='utf-8').read()))" "$f")
+            if [ "$chars" -gt 500 ]; then
+              echo "::error::$f が 500 文字を超えています（$chars 文字）"
+              exit 1
+            fi
+          done
+          echo "製品版リリースノートの検査に合格"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      # .gitignore 済みのため Secrets から復元する。昇格ではビルドしないので
+      # 署名鍵は不要だが、google-services.json は Gradle の構成に必要。
+      - name: Write google-services.json
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+
+      - name: Promote internal release to production
+        env:
+          ANDROID_PUBLISHER_CREDENTIALS: ${{ secrets.ANDROID_PUBLISHER_CREDENTIALS }}
+          USER_FRACTION: ${{ inputs.user_fraction }}
+        run: |
+          set -euo pipefail
+          if [ -n "$USER_FRACTION" ]; then
+            echo "段階公開: $USER_FRACTION"
+            ./gradlew :app:promoteArtifact --no-daemon \
+              --from-track internal --promote-track production \
+              --release-status inProgress --user-fraction "$USER_FRACTION"
+          else
+            echo "全ユーザーへ公開"
+            ./gradlew :app:promoteArtifact --no-daemon \
+              --from-track internal --promote-track production \
+              --release-status completed
+          fi
+
+      - name: Clean up credentials
+        if: always()
+        run: rm -f app/google-services.json

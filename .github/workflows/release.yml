@@ -16,6 +16,66 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          # 前リリースのタグと中身を比較するため、履歴を全部取る。
+          fetch-depth: 0
+
+      # タグ名・バージョン・リリースノートの食い違いは、ビルドより先に止める。
+      # 更新を忘れたまま押すと、前バージョンの文面が Play に上がってしまう。
+      - name: Verify version and release notes
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          name=$(grep -m1 'versionName = ' app/build.gradle.kts | cut -d'"' -f2)
+          code=$(grep -m1 'versionCode = ' app/build.gradle.kts | tr -dc '0-9')
+
+          if [ "$version" != "$name" ]; then
+            echo "::error::タグ $TAG と versionName $name が一致しません"
+            exit 1
+          fi
+          if [ ! -f "RELEASE_NOTES_v${version}.md" ]; then
+            echo "::error::RELEASE_NOTES_v${version}.md がありません"
+            exit 1
+          fi
+
+          # Play の「What's new」は 1 言語あたり 500 文字まで。
+          # internal（内部テスト）と production（製品版）の両方を検査する。
+          notes=""
+          for dir in app/src/main/play/release-notes/*/; do
+            for track in internal production; do
+              f="${dir}${track}.txt"
+              if [ ! -s "$f" ]; then
+                echo "::error::$f がありません（または空です）"
+                exit 1
+              fi
+              chars=$(python3 -c "import sys; print(len(open(sys.argv[1], encoding='utf-8').read()))" "$f")
+              if [ "$chars" -gt 500 ]; then
+                echo "::error::$f が 500 文字を超えています（$chars 文字）"
+                exit 1
+              fi
+              notes="$notes $f"
+            done
+          done
+
+          prev=$(git tag --list 'v*' --sort=-v:refname | grep -vx "$TAG" | head -1 || true)
+          if [ -n "$prev" ]; then
+            prev_code=$(git show "$prev:app/build.gradle.kts" | grep -m1 'versionCode = ' | tr -dc '0-9')
+            if [ "$code" -le "$prev_code" ]; then
+              echo "::error::versionCode $code が前リリース $prev の $prev_code 以下です"
+              exit 1
+            fi
+            for f in $notes; do
+              if git show "$prev:$f" > /tmp/prev-notes.txt 2>/dev/null && cmp -s /tmp/prev-notes.txt "$f"; then
+                echo "::error::$f が前リリース $prev と同じ内容です。リリースノートを更新してください"
+                exit 1
+              fi
+            done
+          fi
+
+          echo "検査に合格: $TAG / versionName=$name / versionCode=$code（前リリース: ${prev:-なし}）"
 
       # Secrets が 1 つでも欠けると、後段で分かりにくいエラーになるため先に止める。
       - name: Verify required secrets

@@ -27,10 +27,16 @@
 - **cicd**: true
 - **workflow**: `.github/workflows/release.yml`（`v*` タグ push で起動）
 - **cicd_note**: 署名済み AAB をビルドし、Gradle Play Publisher で Google Play の
-  **内部テストトラック**へ自動アップロードする。製品版への昇格は Play Console で手動判断。
+  **内部テストトラック**へ自動アップロードする。タグ push の時点で内部テストへ配信される
+  ため、push 前に必ず確認を取ること。製品版への昇格は手動（下記 promote_workflow）。
+- **promote_workflow**: `.github/workflows/promote.yml`（手動実行のみ）。内部テストの
+  リリースを製品版トラックへ昇格する。`user_fraction` で段階公開の割合を指定できる。
+- **distribution**: **配布先は Google Play ストアのみ。GitHub Release は作らない。**
+  ストア外で配る必然性がないため、デスクトップ版のような GitHub Release 運用は行わない。
 - **setup_doc**: `docs/release-automation.md`（サービスアカウント作成・GitHub Secrets の登録手順）
-- **release_notes_files**: タグを打つ前に `app/src/main/play/release-notes/en-US/internal.txt`
-  と `ja-JP/internal.txt` を `RELEASE_NOTES_vX.Y.Z_store.md` の内容で更新すること
+- **release_notes_files**: タグを打つ前に `app/src/main/play/release-notes/{en-US,ja-JP}/internal.txt`
+  と同 `production.txt`（計 4 ファイル）を `RELEASE_NOTES_vX.Y.Z_store.md` の内容で更新すること。
+  更新漏れ・バージョン不一致は release.yml の検査ステップがビルド前に止める。
 
 ## Cross-Platform Management
 

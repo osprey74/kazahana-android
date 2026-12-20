@@ -1,7 +1,15 @@
 # リリース自動化（Google Play 自動アップロード）
 
 タグ push で署名済み AAB をビルドし、Google Play の **内部テストトラック** へ
-自動アップロードする。製品版への昇格は Play Console で手動判断する。
+自動アップロードする。製品版への昇格は、昇格用ワークフローの手動実行
+（または Play Console での操作）で行う。
+
+## 配布方針
+
+**配布先は Google Play ストアのみ。GitHub Release は作らない。**
+ストア外で APK / AAB を配る必然性がないため、デスクトップ版（kazahana）のように
+GitHub Release を作る運用は行わない。リリースノートはリポジトリの
+`RELEASE_NOTES_vX.Y.Z.md` と Play の「What's new」で管理する。
 
 ## 構成
 
@@ -10,7 +18,8 @@
 | Gradle プラグイン | [Gradle Play Publisher](https://github.com/Triple-T/gradle-play-publisher) `com.github.triplet.play` 3.12.1 |
 | CI | `.github/workflows/release.yml`（`v*` タグ push / 手動実行） |
 | アップロード先 | `internal`（内部テスト） |
-| リリースノート | `app/src/main/play/release-notes/<locale>/internal.txt` |
+| リリースノート | `app/src/main/play/release-notes/<locale>/internal.txt`（内部テスト）<br>`.../production.txt`（製品版） |
+| 昇格 | `.github/workflows/promote.yml`（手動実行のみ） |
 
 ## 初回セットアップ
 
@@ -105,9 +114,9 @@ base64 -w 0 keystore/release.jks
 1. 実装を main にコミット
 2. `app/build.gradle.kts` の `versionCode` / `versionName` を更新
 3. `RELEASE_NOTES_vX.Y.Z.md` と `RELEASE_NOTES_vX.Y.Z_store.md` を作成
-4. **`app/src/main/play/release-notes/en-US/internal.txt` と
-   `ja-JP/internal.txt` を `_store.md` の内容で更新**（忘れると前回の文言が
-   そのまま Play に出る）
+4. **`app/src/main/play/release-notes/<locale>/internal.txt` と
+   `production.txt`（en-US / ja-JP の計 4 ファイル）を `_store.md` の内容で更新**
+   （忘れると前回の文言がそのまま Play に出る）
 5. コミットしてタグを打つ
 
 ```bash
@@ -116,8 +125,37 @@ git push origin main
 git push origin vX.Y.Z
 ```
 
-6. GitHub Actions が AAB をビルドし、内部テストトラックへアップロードする
-7. Play Console で内部テストを確認し、問題なければ製品版へ昇格
+6. GitHub Actions が検査 → AAB のビルド → 内部テストトラックへのアップロードを行う
+7. 内部テストで動作を確認する
+8. 製品版へ昇格する（下記「製品版への昇格」）
+
+### タグ push 時の自動検査
+
+ワークフローの先頭で次を検査し、1 つでも外れていればビルド前に失敗する。
+リリースノートの更新漏れで、前バージョンの文面が Play に出るのを防ぐため。
+
+- タグ名（`vX.Y.Z`）と `versionName` が一致すること
+- `versionCode` が前リリースのタグより大きいこと
+- `RELEASE_NOTES_vX.Y.Z.md` が存在すること
+- 各ロケールの `internal.txt` / `production.txt` が空でなく、500 文字以内であること
+- それらが前リリースのタグと同じ内容でないこと
+
+## 製品版への昇格
+
+GitHub の Actions タブで **Promote to Production** を手動実行する。
+内部テストにあるリリースを、ビルドし直さずに製品版トラックへ昇格する。
+
+| 入力 | 内容 |
+|---|---|
+| `user_fraction` | 段階公開の割合（例: `0.1` = 10%）。空欄なら全ユーザーへ公開 |
+
+「What's new」は `production.txt` が使われる。Play Console から昇格させる場合は、
+同じ内容を Console の「What's new」に貼ること。
+
+```bash
+# ローカルから実行する場合
+./gradlew :app:promoteArtifact   --from-track internal --promote-track production --release-status completed
+```
 
 ## ローカルから手動アップロードする場合
 
