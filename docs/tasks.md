@@ -14,7 +14,7 @@
 - Desktop パリティ (2026-10-09, v3.7.0): グループチャットの送信者名表示（getConvoMembers マージ）1/1 ✅
 - Google Play 自動アップロード (2026-10-09): GPP + GitHub Actions 構築済み / 疎通確認完了（2026-11-16、v3.7.1 で内部テストトラックへのアップロードに成功）
 - v3.7.1 メンテナンスリリース (2026-11-16): 製品版として公開済み ✅
-- Desktop パリティ (2026-12-20): Desktop v3.6.3 / v3.6.4 追加分 9/9 ✅（未リリース、kazahana#36）
+- Desktop パリティ (2026-12-20): Desktop v3.6.3 / v3.6.4 追加分 9/9 ✅（実機確認済み、v3.8.0 としてリリース作業中、kazahana#36）
 - Google Play 新品質要件 (2027-02/04 施行): メモリ・ビットマップ・DEX 実測クリア ✅ / Zero-Tap Sign-In は当面対応せず様子見（2026-09-05 判断）
 
 ## Phase 1: 基盤構築
@@ -353,5 +353,16 @@ Play Console 側のアプリ単位の権限が未反映と判断。権限変更�
 - [x] **投稿を画像として保存・コピー** — `PostImageRenderer.kt`：投稿カード（著者・本文・画像/動画サムネイル・リンクカード・引用・日時）を Canvas で PNG に描画し、投稿メニューから保存（MediaStore）/ コピー（FileProvider + クリップボード）。モデレーションで隠れる・ぼかされるメディアは描画しない
 - [x] **文字列を全 11 ロケールに追加** — ja/en/de/es/fr/id/ko/pt/ru/zh-CN/zh-TW（16 件）。Desktop の訳語をそのまま使用
 - [x] **ユニットテスト追加** — `ProfileLinksTest` / `ConversationFilterTest`（表示規則と検索の絞り込み）
-- [ ] 実機確認（代名詞・プロフィールリンクは該当アカウントが必要）
-- [ ] リリース後に PLATFORM_MATRIX の Android 列を `⬜` → `✅` に更新（`docs/matrix-update-YYYYMMDD` ブランチで PR）
+- [x] 実機確認 — 2026-12-20、デバッグビルド（moto g66j 5G / Android 16）で 9 機能すべての動作を確認
+- [ ] リリース後に PLATFORM_MATRIX の Android 列を `⬜` → `✅` に更新 → 下の「v3.8.0 リリース」節で管理
+
+## v3.8.0 リリース（Desktop パリティ） — 2026-12-20
+
+> 内容: 上の「Desktop パリティ (Desktop v3.6.3 / v3.6.4 追加分)」の 9 機能（PR #1、Issue kazahana#36）
+
+- [x] バージョンを 3.8.0（versionCode 23）に更新
+- [x] リリースノート作成（`RELEASE_NOTES_v3.8.0.md` / `_store.md`、`play/release-notes/*/internal.txt`）
+- [ ] タグ `v3.8.0` を push し、リリースビルドを作成（GitHub Actions → 内部テストトラック）
+- [ ] Google Play で製品版へ昇格
+- [ ] PLATFORM_MATRIX の Android 列を `⬜` → `✅` に更新（kazahana リポジトリの `docs/matrix-update-YYYYMMDD` ブランチで PR）
+- [ ] Issue kazahana#36 をクローズ
